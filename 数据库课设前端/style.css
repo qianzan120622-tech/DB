@@ -1,0 +1,839 @@
+/* 重置和基础样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* 登录容器 */
+.login-container {
+    display: flex;
+    width: 100%;
+    max-width: 1200px;
+    height: 700px;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 50px rgba(0, 100, 0, 0.15);
+}
+
+/* 左栏样式 */
+.left-panel {
+    flex: 1;
+    background: linear-gradient(135deg, #1a5f23 0%, #2e7d32 100%);
+    color: white;
+    padding: 40px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto; /* 允许垂直滚动 */
+    max-height: 700px; /* 限制最大高度 */
+}
+
+.system-logo {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.system-logo i {
+    font-size: 56px;
+    margin-bottom: 15px;
+    color: #a5d6a7;
+}
+
+.system-logo h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.system-logo p {
+    font-size: 14px;
+    opacity: 0.9;
+    font-weight: 300;
+}
+
+.features {
+    flex: 1;
+    max-height: 350px; /* 限制最大高度 */
+    overflow-y: auto; /* 允许滚动 */
+    margin-bottom: 20px;
+}
+
+.feature-item {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: transform 0.3s, background 0.3s;
+    word-wrap: break-word; /* 长单词或URL换行 */
+    overflow-wrap: break-word;
+    min-height: 120px; /* 确保统一高度 */
+}
+
+.feature-item:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.feature-item i {
+    font-size: 24px;
+    margin-bottom: 12px;
+    color: #a5d6a7;
+}
+
+.feature-item h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.feature-item p {
+    font-size: 13px;
+    opacity: 0.9;
+    line-height: 1.4; /* 增加行高 */
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    flex-wrap: wrap; /* 允许换行 */
+    gap: 15px; /* 添加间距 */
+}
+
+.stat-item {
+    text-align: center;
+    min-width: 80px; /* 确保最小宽度 */
+}
+
+.stat-number {
+    display: block;
+    font-size: 22px; /* 稍微减小字体 */
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #a5d6a7;
+}
+
+.stat-label {
+    font-size: 11px;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* 右栏样式 */
+.right-panel {
+    flex: 1;
+    padding: 40px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto; /* 允许垂直滚动 */
+    max-height: 700px; /* 限制最大高度 */
+}
+
+.login-form {
+    max-width: 450px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.form-tabs {
+    display: flex;
+    margin-bottom: 25px;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.tab-btn {
+    padding: 15px 30px;
+    background: none;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    color: #757575;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s;
+}
+
+.tab-btn:hover {
+    color: #2e7d32;
+}
+
+.tab-btn.active {
+    color: #2e7d32;
+}
+
+.tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #2e7d32;
+    border-radius: 2px;
+}
+
+.form-content {
+    display: none;
+}
+
+.form-content.active {
+    display: block;
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+h2 {
+    color: #1a5f23;
+    margin-bottom: 10px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.form-subtitle {
+    color: #666;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+/* 修复输入框容器 */
+.input-with-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 56px; /* 固定高度，与输入框高度一致 */
+}
+
+.input-with-icon i {
+    position: absolute;
+    left: 20px;
+    color: #666;
+    font-size: 16px;
+    z-index: 2;
+}
+
+.input-with-icon input,
+.input-with-icon select {
+    width: 100%;
+    padding: 18px 50px 18px 55px; /* 增加右内边距给按钮留空间 */
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 15px;
+    transition: all 0.3s;
+    background: white;
+    line-height: 1; /* 确保文字垂直居中 */
+    height: 56px; /* 固定高度 */
+    position: relative;
+}
+
+.input-with-icon select {
+    appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 20px center;
+    background-size: 16px;
+}
+
+.input-with-icon input:focus,
+.input-with-icon select:focus {
+    outline: none;
+    border-color: #2e7d32;
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+}
+
+/* 修复显示/隐藏密码按钮 */
+.toggle-password {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%); /* 垂直居中 */
+    background: none;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 5px;
+    width: 24px; /* 固定宽度 */
+    height: 24px; /* 固定高度 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+
+.toggle-password:hover {
+    color: #2e7d32;
+}
+
+/* 确保图标在按钮中居中 */
+.toggle-password i {
+    display: block;
+    line-height: 1;
+}
+
+.error-message {
+    color: #f44336;
+    font-size: 12px;
+    margin-top: 6px;
+    display: none;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.password-strength {
+    margin-top: 8px;
+}
+
+.strength-bar {
+    height: 6px;
+    background: #e0e0e0;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 4px;
+    position: relative;
+}
+
+.strength-bar::after {
+    content: '';
+    display: block;
+    height: 100%;
+    width: 0;
+    background: #f44336;
+    transition: width 0.3s, background 0.3s;
+    border-radius: 3px;
+}
+
+.strength-text {
+    font-size: 11px;
+    color: #666;
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 13px;
+    color: #666;
+}
+
+.checkbox-container input {
+    display: none;
+}
+
+.checkmark {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    margin-right: 8px;
+    position: relative;
+    transition: all 0.3s;
+}
+
+.checkbox-container input:checked + .checkmark {
+    background: #2e7d32;
+    border-color: #2e7d32;
+}
+
+.checkbox-container input:checked + .checkmark::after {
+    content: '✓';
+    position: absolute;
+    color: white;
+    font-size: 12px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.forgot-password {
+    color: #2e7d32;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.forgot-password:hover {
+    color: #1a5f23;
+    text-decoration: underline;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #2e7d32 0%, #1a5f23 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s;
+    margin-bottom: 20px;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(46, 125, 50, 0.3);
+}
+
+.submit-btn:active {
+    transform: translateY(0);
+}
+
+.visitor-option {
+    text-align: center;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.visitor-option p {
+    color: #666;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.visitor-btn {
+    background: #f5f5f5;
+    color: #666;
+    border: 2px solid #ddd;
+    padding: 10px 25px;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto;
+    transition: all 0.3s;
+}
+
+.visitor-btn:hover {
+    background: #e0e0e0;
+    border-color: #ccc;
+}
+
+.agreement {
+    margin-bottom: 20px;
+}
+
+.terms-link {
+    color: #2e7d32;
+    text-decoration: none;
+    font-weight: 500;
+    margin-left: 5px;
+}
+
+.terms-link:hover {
+    text-decoration: underline;
+}
+
+.login-message,
+.register-message {
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    font-size: 13px;
+    text-align: center;
+    display: none;
+}
+
+.login-message.success,
+.register-message.success {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #c8e6c9;
+}
+
+.login-message.error,
+.register-message.error {
+    background: #ffebee;
+    color: #f44336;
+    border: 1px solid #ffcdd2;
+}
+
+.login-footer {
+    text-align: center;
+    color: #666;
+    font-size: 11px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.login-footer p {
+    margin: 3px 0;
+}
+
+/* 模态框样式 */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal.show {
+    display: flex;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 15px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.close-modal {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #666;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-modal:hover {
+    color: #f44336;
+}
+
+.modal-body {
+    padding: 25px;
+}
+
+.modal-body h3 {
+    color: #1a5f23;
+    margin-bottom: 12px;
+    font-size: 18px;
+}
+
+.modal-body h4 {
+    color: #2e7d32;
+    margin: 18px 0 8px;
+    font-size: 15px;
+}
+
+.modal-body p {
+    color: #666;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.modal-body ul {
+    margin-left: 20px;
+    margin-bottom: 18px;
+}
+
+.modal-body li {
+    color: #666;
+    line-height: 1.5;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.modal-note {
+    background: #e8f5e9;
+    padding: 12px;
+    border-radius: 8px;
+    border-left: 4px solid #2e7d32;
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.modal-footer {
+    padding: 20px 25px;
+    border-top: 1px solid #e0e0e0;
+    text-align: right;
+}
+
+.agree-btn {
+    background: #2e7d32;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.agree-btn:hover {
+    background: #1a5f23;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
+}
+
+/* 输入验证样式 */
+.input-with-icon input.valid {
+    border-color: #4caf50;
+}
+
+.input-with-icon input.invalid {
+    border-color: #f44336;
+    animation: shake 0.5s;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+/* 加载动画 */
+.loading {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.submit-btn.loading span {
+    display: none;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+/* 响应式设计 */
+@media (max-width: 900px) {
+    .login-container {
+        flex-direction: column;
+        height: auto;
+        max-width: 500px;
+        max-height: 90vh;
+    }
+
+    .left-panel {
+        padding: 25px 20px;
+        max-height: 300px;
+    }
+
+    .right-panel {
+        padding: 25px 20px;
+        max-height: calc(90vh - 300px);
+    }
+
+    .features {
+        max-height: 200px;
+    }
+
+    .system-logo i {
+        font-size: 42px;
+    }
+
+    .system-logo h1 {
+        font-size: 22px;
+    }
+
+    .system-logo p {
+        font-size: 12px;
+    }
+}
+
+/* 小屏幕优化 */
+@media (max-width: 480px) {
+    .login-container {
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 100, 0, 0.1);
+    }
+
+    .left-panel,
+    .right-panel {
+        padding: 20px 15px;
+    }
+
+    .feature-item {
+        padding: 15px;
+        min-height: 100px;
+    }
+
+    .feature-item h3 {
+        font-size: 16px;
+    }
+
+    .feature-item p {
+        font-size: 12px;
+    }
+
+    .form-tabs {
+        margin-bottom: 20px;
+    }
+
+    .tab-btn {
+        padding: 12px 20px;
+        font-size: 15px;
+    }
+
+    h2 {
+        font-size: 24px;
+    }
+
+    .input-with-icon input,
+    .input-with-icon select {
+        padding: 16px 45px 16px 50px;
+        font-size: 14px;
+        height: 50px;
+    }
+
+    .input-with-icon i {
+        left: 15px;
+        font-size: 15px;
+    }
+
+    .toggle-password {
+        right: 15px;
+        font-size: 15px;
+    }
+
+    .submit-btn {
+        padding: 14px;
+        font-size: 15px;
+    }
+}
+
+/* 非常小的屏幕（如部分手机） */
+@media (max-width: 360px) {
+    .stats {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .stat-item {
+        min-width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .stat-number {
+        font-size: 18px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+    }
+
+    .feature-item {
+        min-height: auto;
+    }
+}

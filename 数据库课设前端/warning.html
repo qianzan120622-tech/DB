@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧林草系统 - 灾害预警</title>
+    <link rel="stylesheet" href="warning.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="logo">
+                <i class="fas fa-tree"></i>
+                <h1>智慧林草系统</h1>
+            </div>
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>仪表板</span>
+                </a>
+                <a href="monitor.html" class="nav-item">
+                    <i class="fas fa-eye"></i>
+                    <span>环境监测</span>
+                </a>
+                <a href="warning.html" class="nav-item active">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>灾害预警</span>
+                </a>
+                <a href="resource.html" class="nav-item">
+                    <i class="fas fa-leaf"></i>
+                    <span>资源管理</span>
+                </a>
+                <a href="device.html" class="nav-item">
+                    <i class="fas fa-microchip"></i>
+                    <span>设备管理</span>
+                </a>
+                <a href="analysis.html" class="nav-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>统计分析</span>
+                </a>
+            </div>
+        </div>
+        <div class="nav-right">
+            <div class="user-info">
+                <div class="user-avatar" id="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-details">
+                    <span class="username" id="username">加载中...</span>
+                    <span class="user-role" id="user-role">系统管理员</span>
+                </div>
+                <div class="notification">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge" id="notification-count">3</span>
+                </div>
+                <div class="dropdown">
+                    <button class="dropdown-btn">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <div class="dropdown-content">
+                        <a href="profile.html"><i class="fas fa-user-cog"></i>个人设置</a>
+                        <a href="#" onclick="switchTheme()"><i class="fas fa-moon"></i>切换主题</a>
+                        <div class="divider"></div>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i>退出登录</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="container">
+        <!-- 页面标题和操作按钮 -->
+        <div class="page-header">
+            <div class="header-left">
+                <h2><i class="fas fa-exclamation-triangle"></i> 灾害预警</h2>
+                <p class="subtitle">实时预警监控与应急处理</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="reportWarning()">
+                    <i class="fas fa-plus"></i> 上报预警
+                </button>
+                <button class="btn btn-secondary" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i> 刷新
+                </button>
+            </div>
+        </div>
+
+        <!-- 预警统计卡片 -->
+        <div class="warning-stats">
+            <div class="stat-card total">
+                <div class="stat-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>总预警数</h3>
+                    <div class="stat-number" id="total-warnings">0</div>
+                    <div class="stat-trend">
+                        <span class="trend-up">
+                            <i class="fas fa-arrow-up"></i> 12%
+                        </span>
+                        <span>较上周</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card pending">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>待处理</h3>
+                    <div class="stat-number" id="pending-warnings">0</div>
+                    <div class="stat-trend">
+                        <span class="trend-up">
+                            <i class="fas fa-arrow-up"></i> 5%
+                        </span>
+                        <span>较昨日</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card processing">
+                <div class="stat-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>处理中</h3>
+                    <div class="stat-number" id="processing-warnings">0</div>
+                    <div class="stat-trend">
+                        <span class="trend-down">
+                            <i class="fas fa-arrow-down"></i> 8%
+                        </span>
+                        <span>较昨日</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card resolved">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>已解决</h3>
+                    <div class="stat-number" id="resolved-warnings">0</div>
+                    <div class="stat-trend">
+                        <span class="trend-up">
+                            <i class="fas fa-arrow-up"></i> 15%
+                        </span>
+                        <span>处理率</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 预警类型分布 -->
+        <div class="warning-distribution">
+            <div class="section-header">
+                <h3><i class="fas fa-chart-pie"></i> 预警类型分布</h3>
+                <div class="time-filter">
+                    <select id="distribution-period" onchange="updateDistributionChart()">
+                        <option value="today">今日</option>
+                        <option value="week">本周</option>
+                        <option value="month">本月</option>
+                        <option value="year">本年</option>
+                    </select>
+                </div>
+            </div>
+            <div class="distribution-content">
+                <div class="chart-container">
+                    <canvas id="warning-type-chart"></canvas>
+                </div>
+                <div class="distribution-legend">
+                    <div class="legend-item" data-type="fire">
+                        <span class="legend-color fire"></span>
+                        <span class="legend-name">火灾预警</span>
+                        <span class="legend-value" id="fire-count">0</span>
+                    </div>
+                    <div class="legend-item" data-type="drought">
+                        <span class="legend-color drought"></span>
+                        <span class="legend-name">旱情预警</span>
+                        <span class="legend-value" id="drought-count">0</span>
+                    </div>
+                    <div class="legend-item" data-type="pest">
+                        <span class="legend-color pest"></span>
+                        <span class="legend-name">病虫害预警</span>
+                        <span class="legend-value" id="pest-count">0</span>
+                    </div>
+                    <div class="legend-item" data-type="other">
+                        <span class="legend-color other"></span>
+                        <span class="legend-name">其他预警</span>
+                        <span class="legend-value" id="other-count">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 预警管理区域 -->
+        <div class="warning-management">
+            <!-- 左侧：预警列表 -->
+            <div class="warning-list-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-list"></i> 预警列表</h3>
+                    <div class="list-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="warning-search" placeholder="搜索预警..." onkeyup="searchWarnings()">
+                        </div>
+                        <select id="warning-status-filter" onchange="filterWarnings()">
+                            <option value="all">全部状态</option>
+                            <option value="pending">待处理</option>
+                            <option value="processing">处理中</option>
+                            <option value="resolved">已解决</option>
+                            <option value="ignored">已忽略</option>
+                        </select>
+                        <select id="warning-type-filter" onchange="filterWarnings()">
+                            <option value="all">全部类型</option>
+                            <option value="fire">火灾</option>
+                            <option value="drought">旱情</option>
+                            <option value="pest">病虫害</option>
+                            <option value="other">其他</option>
+                        </select>
+                        <select id="warning-level-filter" onchange="filterWarnings()">
+                            <option value="all">全部级别</option>
+                            <option value="high">高</option>
+                            <option value="medium">中</option>
+                            <option value="low">低</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 批量操作栏 -->
+                <div class="batch-actions" id="batch-actions" style="display: none;">
+                    <div class="batch-info">
+                        <i class="fas fa-check-square"></i>
+                        <span>已选择 <span id="selected-count">0</span> 项</span>
+                    </div>
+                    <div class="batch-buttons">
+                        <button class="btn-small" onclick="batchAction('assign')">
+                            <i class="fas fa-user-check"></i> 分配处理
+                        </button>
+                        <button class="btn-small" onclick="batchAction('mark-processing')">
+                            <i class="fas fa-cog"></i> 标记为处理中
+                        </button>
+                        <button class="btn-small" onclick="batchAction('mark-resolved')">
+                            <i class="fas fa-check"></i> 标记为已解决
+                        </button>
+                        <button class="btn-small" onclick="batchAction('ignore')">
+                            <i class="fas fa-times"></i> 批量忽略
+                        </button>
+                        <button class="btn-small btn-danger" onclick="clearSelection()">
+                            <i class="fas fa-times-circle"></i> 取消选择
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 预警列表表格 -->
+                <div class="table-container">
+                    <table class="warning-table" id="warning-table">
+                        <thead>
+                            <tr>
+                                <th width="30">
+                                    <input type="checkbox" id="select-all" onclick="toggleSelectAll()">
+                                </th>
+                                <th width="100">预警编号</th>
+                                <th width="80">类型</th>
+                                <th width="60">级别</th>
+                                <th>预警内容</th>
+                                <th width="120">涉及区域</th>
+                                <th width="120">触发时间</th>
+                                <th width="80">状态</th>
+                                <th width="100">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="warning-table-body">
+                            <!-- 预警数据会动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 分页控制 -->
+                <div class="pagination">
+                    <div class="pagination-info">
+                        显示第 <span id="start-index">1</span> - <span id="end-index">10</span> 条，共 <span id="total-warnings-count">0</span> 条
+                    </div>
+                    <div class="pagination-controls">
+                        <button class="pagination-btn" onclick="previousPage()" disabled id="prev-btn">
+                            <i class="fas fa-chevron-left"></i> 上一页
+                        </button>
+                        <div class="page-numbers" id="page-numbers">
+                            <span class="page-number active">1</span>
+                        </div>
+                        <button class="pagination-btn" onclick="nextPage()" id="next-btn">
+                            下一页 <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div class="page-size">
+                        <span>每页显示：</span>
+                        <select id="page-size-select" onchange="changePageSize()">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：预警详情和操作 -->
+            <div class="warning-detail-section">
+                <!-- 预警规则管理 -->
+                <div class="card rule-management">
+                    <div class="card-header">
+                        <h3><i class="fas fa-rules"></i> 预警规则</h3>
+                        <button class="btn-small" onclick="addWarningRule()">
+                            <i class="fas fa-plus"></i> 新增规则
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="rule-list" id="rule-list">
+                            <!-- 预警规则会动态加载 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 预警处理统计 -->
+                <div class="card processing-stats">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> 处理效率</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="efficiency-chart">
+                            <canvas id="efficiency-chart"></canvas>
+                        </div>
+                        <div class="efficiency-stats">
+                            <div class="efficiency-item">
+                                <div class="efficiency-label">平均响应时间</div>
+                                <div class="efficiency-value">2.5小时</div>
+                            </div>
+                            <div class="efficiency-item">
+                                <div class="efficiency-label">平均处理时间</div>
+                                <div class="efficiency-value">5.8小时</div>
+                            </div>
+                            <div class="efficiency-item">
+                                <div class="efficiency-label">按时完成率</div>
+                                <div class="efficiency-value">85.3%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 预警通知记录 -->
+                <div class="card notification-log">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bell"></i> 通知记录</h3>
+                        <button class="btn-small" onclick="refreshNotifications()">
+                            <i class="fas fa-sync-alt"></i> 刷新
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="notification-list" id="notification-list">
+                            <!-- 通知记录会动态加载 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 加载中遮罩 -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-content">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>加载数据中...</p>
+        </div>
+    </div>
+
+    <!-- 预警详情模态框 -->
+    <div id="warning-detail-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>预警详情</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="warning-detail-body">
+                <!-- 详情内容会动态加载 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 上报预警模态框 -->
+    <div id="report-warning-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> 上报新预警</h2>
+                <button class="close-modal" onclick="closeReportModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="report-warning-form">
+                    <div class="form-group">
+                        <label for="warning-type-select"><i class="fas fa-fire"></i> 预警类型 *</label>
+                        <select id="warning-type-select" required>
+                            <option value="">请选择预警类型</option>
+                            <option value="fire">火灾预警</option>
+                            <option value="drought">旱情预警</option>
+                            <option value="pest">病虫害预警</option>
+                            <option value="other">其他预警</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="warning-level-select"><i class="fas fa-signal"></i> 预警级别 *</label>
+                        <select id="warning-level-select" required>
+                            <option value="">请选择预警级别</option>
+                            <option value="high">高 - 需要立即处理</option>
+                            <option value="medium">中 - 需要关注处理</option>
+                            <option value="low">低 - 建议关注</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="warning-region-select"><i class="fas fa-map-marker-alt"></i> 涉及区域 *</label>
+                        <select id="warning-region-select" required>
+                            <option value="">请选择区域</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="warning-title"><i class="fas fa-heading"></i> 预警标题 *</label>
+                        <input type="text" id="warning-title" placeholder="请输入预警标题" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="warning-description"><i class="fas fa-file-alt"></i> 预警描述 *</label>
+                        <textarea id="warning-description" rows="4" placeholder="请详细描述预警情况..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="warning-evidence"><i class="fas fa-paperclip"></i> 证据附件</label>
+                        <div class="file-upload">
+                            <input type="file" id="warning-evidence" accept="image/*,.pdf,.doc,.docx" multiple>
+                            <label for="warning-evidence" class="upload-btn">
+                                <i class="fas fa-cloud-upload-alt"></i> 选择文件
+                            </label>
+                            <span class="file-info" id="file-info">未选择文件</span>
+                        </div>
+                        <div class="file-preview" id="file-preview"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="assign-to"><i class="fas fa-user-tag"></i> 指定处理人</label>
+                        <select id="assign-to">
+                            <option value="">自动分配</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="send-notification" checked>
+                            <span class="checkmark"></span>
+                            立即发送通知给相关人员
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeReportModal()">取消</button>
+                <button class="btn btn-primary" onclick="submitWarningReport()">提交预警</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 预警处理模态框 -->
+    <div id="process-warning-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-cog"></i> 处理预警</h2>
+                <button class="close-modal" onclick="closeProcessModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="process-info" id="process-info">
+                    <!-- 预警信息会动态加载 -->
+                </div>
+                <form id="process-warning-form">
+                    <div class="form-group">
+                        <label for="process-action"><i class="fas fa-play-circle"></i> 处理动作 *</label>
+                        <select id="process-action" required>
+                            <option value="">请选择处理动作</option>
+                            <option value="start">开始处理</option>
+                            <option value="complete">完成处理</option>
+                            <option value="ignore">忽略预警</option>
+                            <option value="reassign">重新分配</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="process-description"><i class="fas fa-comment-alt"></i> 处理描述 *</label>
+                        <textarea id="process-description" rows="3" placeholder="请描述处理过程和结果..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="process-evidence"><i class="fas fa-camera"></i> 现场照片/证据</label>
+                        <div class="file-upload">
+                            <input type="file" id="process-evidence" accept="image/*" multiple>
+                            <label for="process-evidence" class="upload-btn">
+                                <i class="fas fa-camera"></i> 上传照片
+                            </label>
+                            <span class="file-info" id="process-file-info">未选择文件</span>
+                        </div>
+                        <div class="image-preview" id="image-preview"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="next-step"><i class="fas fa-forward"></i> 下一步计划</label>
+                        <textarea id="next-step" rows="2" placeholder="如有下一步计划，请填写..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="notify-supervisor">
+                            <span class="checkmark"></span>
+                            通知主管审核处理结果
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeProcessModal()">取消</button>
+                <button class="btn btn-primary" onclick="submitWarningProcess()">提交处理</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 预警规则模态框 -->
+    <div id="warning-rule-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-rules"></i> 预警规则配置</h2>
+                <button class="close-modal" onclick="closeRuleModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="warning-rule-form">
+                    <div class="form-group">
+                        <label for="rule-name"><i class="fas fa-tag"></i> 规则名称 *</label>
+                        <input type="text" id="rule-name" placeholder="例如：高温火灾预警规则" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rule-type"><i class="fas fa-fire"></i> 预警类型 *</label>
+                        <select id="rule-type" required>
+                            <option value="fire">火灾预警</option>
+                            <option value="drought">旱情预警</option>
+                            <option value="pest">病虫害预警</option>
+                            <option value="other">其他预警</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rule-level"><i class="fas fa-signal"></i> 预警级别 *</label>
+                        <select id="rule-level" required>
+                            <option value="high">高</option>
+                            <option value="medium">中</option>
+                            <option value="low">低</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-sliders-h"></i> 触发条件 *</label>
+                        <div class="condition-group">
+                            <div class="condition-row">
+                                <select class="condition-field">
+                                    <option value="temperature">温度</option>
+                                    <option value="humidity">湿度</option>
+                                    <option value="wind_speed">风速</option>
+                                    <option value="rainfall">降雨量</option>
+                                </select>
+                                <select class="condition-operator">
+                                    <option value=">=">>=</option>
+                                    <option value="<="><=</option>
+                                    <option value=">">></option>
+                                    <option value="<"><</option>
+                                    <option value="==">==</option>
+                                </select>
+                                <input type="number" class="condition-value" placeholder="数值" step="0.1">
+                                <select class="condition-unit">
+                                    <option value="℃">℃</option>
+                                    <option value="%">%</option>
+                                    <option value="m/s">m/s</option>
+                                    <option value="mm">mm</option>
+                                </select>
+                                <button type="button" class="btn-small remove-condition" onclick="removeCondition(this)">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-small add-condition" onclick="addCondition()">
+                            <i class="fas fa-plus"></i> 添加条件
+                        </button>
+                        <div class="condition-logic">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="logic-and" checked>
+                                <span class="checkmark"></span>
+                                所有条件同时满足时触发
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rule-regions"><i class="fas fa-map"></i> 适用区域</label>
+                        <div class="region-select">
+                            <div class="region-options">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="select-all-regions">
+                                    <span class="checkmark"></span>
+                                    全部区域
+                                </label>
+                                <div class="region-list" id="region-list">
+                                    <!-- 区域选项会动态加载 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rule-notification"><i class="fas fa-bell"></i> 通知设置</label>
+                        <div class="notification-settings">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enable-notification" checked>
+                                <span class="checkmark"></span>
+                                启用自动通知
+                            </label>
+                            <div class="notification-methods" id="notification-methods">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="method-system" checked>
+                                    <span class="checkmark"></span>
+                                    系统消息
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="method-sms">
+                                    <span class="checkmark"></span>
+                                    短信通知
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="method-email">
+                                    <span class="checkmark"></span>
+                                    邮件通知
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="rule-enabled" checked>
+                            <span class="checkmark"></span>
+                            启用规则
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rule-description"><i class="fas fa-file-alt"></i> 规则描述</label>
+                        <textarea id="rule-description" rows="2" placeholder="简要描述规则用途和注意事项..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeRuleModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveWarningRule()">保存规则</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本引入 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="mock_warning_data.js"></script>
+    <script src="warning.js"></script>
+</body>
+</html>

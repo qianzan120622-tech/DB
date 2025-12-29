@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧林草系统 - 环境监测</title>
+    <link rel="stylesheet" href="monitor.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏（复用仪表板导航） -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="logo">
+                <i class="fas fa-tree"></i>
+                <h1>智慧林草系统</h1>
+            </div>
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>仪表板</span>
+                </a>
+                <a href="monitor.html" class="nav-item active">
+                    <i class="fas fa-eye"></i>
+                    <span>环境监测</span>
+                </a>
+                <a href="warning.html" class="nav-item">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>灾害预警</span>
+                </a>
+                <a href="resource.html" class="nav-item">
+                    <i class="fas fa-leaf"></i>
+                    <span>资源管理</span>
+                </a>
+                <a href="device.html" class="nav-item">
+                    <i class="fas fa-microchip"></i>
+                    <span>设备管理</span>
+                </a>
+                <a href="analysis.html" class="nav-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>统计分析</span>
+                </a>
+            </div>
+        </div>
+        <div class="nav-right">
+            <div class="user-info">
+                <div class="user-avatar" id="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-details">
+                    <span class="username" id="username">加载中...</span>
+                    <span class="user-role" id="user-role">系统管理员</span>
+                </div>
+                <div class="notification">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge" id="notification-count">3</span>
+                </div>
+                <div class="dropdown">
+                    <button class="dropdown-btn">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <div class="dropdown-content">
+                        <a href="profile.html"><i class="fas fa-user-cog"></i>个人设置</a>
+                        <a href="#" onclick="switchTheme()"><i class="fas fa-moon"></i>切换主题</a>
+                        <div class="divider"></div>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i>退出登录</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="container">
+        <!-- 页面标题和筛选 -->
+        <div class="page-header">
+            <div class="header-left">
+                <h2><i class="fas fa-eye"></i> 环境监测</h2>
+                <p class="subtitle">实时监控环境数据，发现异常及时预警</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="exportData()">
+                    <i class="fas fa-download"></i> 导出数据
+                </button>
+                <button class="btn btn-secondary" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i> 刷新
+                </button>
+            </div>
+        </div>
+
+        <!-- 筛选条件区域 -->
+        <div class="filter-section">
+            <div class="filter-grid">
+                <!-- 区域筛选 -->
+                <div class="filter-group">
+                    <label for="region-filter"><i class="fas fa-map-marker-alt"></i> 区域选择</label>
+                    <select id="region-filter" onchange="filterData()">
+                        <option value="all">全部区域</option>
+                    </select>
+                </div>
+
+                <!-- 传感器类型筛选 -->
+                <div class="filter-group">
+                    <label for="sensor-type-filter"><i class="fas fa-microchip"></i> 传感器类型</label>
+                    <select id="sensor-type-filter" onchange="filterData()">
+                        <option value="all">全部类型</option>
+                        <option value="temperature">温度传感器</option>
+                        <option value="humidity">湿度传感器</option>
+                        <option value="camera">摄像头</option>
+                    </select>
+                </div>
+
+                <!-- 时间范围筛选 -->
+                <div class="filter-group">
+                    <label for="time-range-filter"><i class="fas fa-clock"></i> 时间范围</label>
+                    <select id="time-range-filter" onchange="filterData()">
+                        <option value="today">今日</option>
+                        <option value="yesterday">昨日</option>
+                        <option value="week">最近7天</option>
+                        <option value="month">最近30天</option>
+                        <option value="custom">自定义</option>
+                    </select>
+                </div>
+
+                <!-- 数据状态筛选 -->
+                <div class="filter-group">
+                    <label for="status-filter"><i class="fas fa-check-circle"></i> 数据状态</label>
+                    <select id="status-filter" onchange="filterData()">
+                        <option value="all">全部状态</option>
+                        <option value="normal">正常</option>
+                        <option value="abnormal">异常</option>
+                        <option value="pending">待审核</option>
+                    </select>
+                </div>
+
+                <!-- 自定义时间范围（默认隐藏） -->
+                <div class="filter-group custom-time-range" id="custom-time-range" style="display: none;">
+                    <label for="start-date"><i class="fas fa-calendar"></i> 开始时间</label>
+                    <input type="date" id="start-date" onchange="filterData()">
+                    <label for="end-date" style="margin-left: 10px;">结束时间</label>
+                    <input type="date" id="end-date" onchange="filterData()">
+                </div>
+            </div>
+
+            <!-- 快速筛选按钮 -->
+            <div class="quick-filter">
+                <button class="filter-btn active" data-type="all" onclick="quickFilter('all')">
+                    <i class="fas fa-th-large"></i> 全部
+                </button>
+                <button class="filter-btn" data-type="realtime" onclick="quickFilter('realtime')">
+                    <i class="fas fa-bolt"></i> 实时数据
+                </button>
+                <button class="filter-btn" data-type="abnormal" onclick="quickFilter('abnormal')">
+                    <i class="fas fa-exclamation-circle"></i> 异常数据
+                </button>
+                <button class="filter-btn" data-type="climate" onclick="quickFilter('climate')">
+                    <i class="fas fa-chart-bar"></i> 气候统计
+                </button>
+            </div>
+        </div>
+
+        <!-- 内容切换标签 -->
+        <div class="content-tabs">
+            <button class="tab-btn active" id="tab-realtime" onclick="switchTab('realtime')">
+                <i class="fas fa-bolt"></i> 实时监测
+            </button>
+            <button class="tab-btn" id="tab-abnormal" onclick="switchTab('abnormal')">
+                <i class="fas fa-exclamation-triangle"></i> 异常数据
+            </button>
+            <button class="tab-btn" id="tab-climate" onclick="switchTab('climate')">
+                <i class="fas fa-chart-line"></i> 气候统计
+            </button>
+            <button class="tab-btn" id="tab-map" onclick="switchTab('map')">
+                <i class="fas fa-map"></i> 地图视图
+            </button>
+        </div>
+
+        <!-- 实时监测内容 -->
+        <div class="tab-content active" id="content-realtime">
+            <!-- 实时数据卡片 -->
+            <div class="realtime-cards">
+                <div class="data-card temperature">
+                    <div class="card-header">
+                        <h3><i class="fas fa-thermometer-half"></i> 温度监测</h3>
+                        <div class="card-badge normal">
+                            <i class="fas fa-check-circle"></i> 正常
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="data-value">
+                            <span id="current-temperature">24.5</span>
+                            <span class="data-unit">℃</span>
+                        </div>
+                        <div class="data-trend">
+                            <span class="trend-text">
+                                <i class="fas fa-arrow-up"></i> 较昨日上升 0.5℃
+                            </span>
+                        </div>
+                        <div class="data-chart">
+                            <canvas id="temperature-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card humidity">
+                    <div class="card-header">
+                        <h3><i class="fas fa-tint"></i> 湿度监测</h3>
+                        <div class="card-badge normal">
+                            <i class="fas fa-check-circle"></i> 正常
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="data-value">
+                            <span id="current-humidity">65</span>
+                            <span class="data-unit">%</span>
+                        </div>
+                        <div class="data-trend">
+                            <span class="trend-text">
+                                <i class="fas fa-arrow-down"></i> 较昨日下降 2%
+                            </span>
+                        </div>
+                        <div class="data-chart">
+                            <canvas id="humidity-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card air-quality">
+                    <div class="card-header">
+                        <h3><i class="fas fa-wind"></i> 空气质量</h3>
+                        <div class="card-badge good">
+                            <i class="fas fa-leaf"></i> 优
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="data-value">
+                            <span id="current-aqi">45</span>
+                            <span class="data-unit">AQI</span>
+                        </div>
+                        <div class="data-trend">
+                            <span class="trend-text">
+                                <i class="fas fa-arrow-right"></i> 与昨日持平
+                            </span>
+                        </div>
+                        <div class="data-chart">
+                            <canvas id="air-quality-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 传感器列表 -->
+            <div class="sensor-list-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-microchip"></i> 传感器列表</h3>
+                    <div class="section-actions">
+                        <input type="text" class="search-input" id="sensor-search" placeholder="搜索传感器..." onkeyup="searchSensors()">
+                        <button class="btn-small" onclick="sortSensors('name')">
+                            <i class="fas fa-sort-alpha-down"></i> 名称排序
+                        </button>
+                        <button class="btn-small" onclick="sortSensors('status')">
+                            <i class="fas fa-sort"></i> 状态排序
+                        </button>
+                    </div>
+                </div>
+                <div class="sensor-list" id="sensor-list">
+                    <!-- 传感器项会动态加载 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 异常数据内容 -->
+        <div class="tab-content" id="content-abnormal">
+            <div class="abnormal-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>今日异常数</h3>
+                        <div class="stat-number" id="today-abnormal-count">12</div>
+                        <div class="stat-desc">较昨日 +2</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-thermometer-three-quarters"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>温度异常</h3>
+                        <div class="stat-number" id="temp-abnormal-count">8</div>
+                        <div class="stat-desc">占比 66.7%</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>湿度异常</h3>
+                        <div class="stat-number" id="humidity-abnormal-count">4</div>
+                        <div class="stat-desc">占比 33.3%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="abnormal-list-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-list"></i> 异常数据列表</h3>
+                    <div class="section-actions">
+                        <button class="btn-small" onclick="markAllAsRead()">
+                            <i class="fas fa-check-double"></i> 全部标记为已读
+                        </button>
+                        <button class="btn-small" onclick="exportAbnormalData()">
+                            <i class="fas fa-download"></i> 导出异常数据
+                        </button>
+                    </div>
+                </div>
+                <div class="abnormal-list" id="abnormal-list">
+                    <!-- 异常数据项会动态加载 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 气候统计内容 -->
+        <div class="tab-content" id="content-climate">
+            <div class="climate-controls">
+                <div class="control-group">
+                    <label for="climate-region">选择区域：</label>
+                    <select id="climate-region" onchange="loadClimateData()">
+                        <option value="all">全部区域</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="climate-metric">统计指标：</label>
+                    <select id="climate-metric" onchange="loadClimateData()">
+                        <option value="temperature">温度</option>
+                        <option value="humidity">湿度</option>
+                        <option value="wind">风速</option>
+                        <option value="rainfall">降雨量</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="climate-period">统计周期：</label>
+                    <select id="climate-period" onchange="loadClimateData()">
+                        <option value="daily">日统计</option>
+                        <option value="weekly">周统计</option>
+                        <option value="monthly">月统计</option>
+                        <option value="yearly">年统计</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="climate-charts">
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-line"></i> 区域气候趋势</h3>
+                    <canvas id="climate-trend-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-bar"></i> 区域气候对比</h3>
+                    <canvas id="climate-comparison-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="climate-table-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-table"></i> 气候统计表格</h3>
+                    <button class="btn-small" onclick="exportClimateData()">
+                        <i class="fas fa-download"></i> 导出表格
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="climate-table">
+                        <thead>
+                            <tr>
+                                <th>区域</th>
+                                <th>日期</th>
+                                <th>平均温度(℃)</th>
+                                <th>最高温度(℃)</th>
+                                <th>最低温度(℃)</th>
+                                <th>平均湿度(%)</th>
+                                <th>数据状态</th>
+                            </tr>
+                        </thead>
+                        <tbody id="climate-table-body">
+                            <!-- 表格数据会动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 地图视图内容 -->
+        <div class="tab-content" id="content-map">
+            <div class="map-container">
+                <div class="map-header">
+                    <h3><i class="fas fa-map-marked-alt"></i> 传感器分布地图</h3>
+                    <div class="map-controls">
+                        <button class="btn-small" onclick="toggleSensorLayer('temperature')">
+                            <i class="fas fa-thermometer-half"></i> 温度
+                        </button>
+                        <button class="btn-small" onclick="toggleSensorLayer('humidity')">
+                            <i class="fas fa-tint"></i> 湿度
+                        </button>
+                        <button class="btn-small" onclick="toggleSensorLayer('all')">
+                            <i class="fas fa-layer-group"></i> 全部
+                        </button>
+                        <button class="btn-small" onclick="refreshMap()">
+                            <i class="fas fa-sync-alt"></i> 刷新
+                        </button>
+                    </div>
+                </div>
+                <div class="map-content">
+                    <!-- 地图区域 -->
+                    <div class="map-view" id="map-view">
+                        <!-- 这里可以放置地图，暂时用图片示意 -->
+                        <div class="map-placeholder">
+                            <i class="fas fa-map"></i>
+                            <p>传感器分布地图</p>
+                            <small>此处可集成Leaflet或高德地图显示传感器位置</small>
+                        </div>
+                        <!-- 传感器标记点 -->
+                        <div class="sensor-marker" style="top: 30%; left: 40%;" data-sensor-id="1">
+                            <div class="marker-icon temperature active">
+                                <i class="fas fa-thermometer-half"></i>
+                            </div>
+                            <div class="marker-info">
+                                <h4>传感器 #001</h4>
+                                <p>温度: 24.5℃</p>
+                                <p>状态: <span class="status online">在线</span></p>
+                            </div>
+                        </div>
+                        <div class="sensor-marker" style="top: 50%; left: 60%;" data-sensor-id="2">
+                            <div class="marker-icon humidity active">
+                                <i class="fas fa-tint"></i>
+                            </div>
+                            <div class="marker-info">
+                                <h4>传感器 #002</h4>
+                                <p>湿度: 65%</p>
+                                <p>状态: <span class="status online">在线</span></p>
+                            </div>
+                        </div>
+                        <div class="sensor-marker" style="top: 70%; left: 30%;" data-sensor-id="3">
+                            <div class="marker-icon camera">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                            <div class="marker-info">
+                                <h4>摄像头 #001</h4>
+                                <p>视角: 广角</p>
+                                <p>状态: <span class="status offline">离线</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="map-legend">
+                        <h4><i class="fas fa-key"></i> 图例说明</h4>
+                        <div class="legend-item">
+                            <span class="legend-color temperature"></span>
+                            <span>温度传感器</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color humidity"></span>
+                            <span>湿度传感器</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color camera"></span>
+                            <span>摄像头</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color online"></span>
+                            <span>在线</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color offline"></span>
+                            <span>离线</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color abnormal"></span>
+                            <span>异常</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="map-sensor-list">
+                <div class="section-header">
+                    <h3><i class="fas fa-list"></i> 地图传感器列表</h3>
+                </div>
+                <div class="sensor-cards" id="map-sensor-list">
+                    <!-- 传感器卡片会动态加载 -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 加载中遮罩 -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-content">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>加载数据中...</p>
+        </div>
+    </div>
+
+    <!-- 数据详情模态框 -->
+    <div id="data-detail-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>传感器详情</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- 详情内容会动态加载 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">关闭</button>
+                <button class="btn btn-primary" onclick="viewSensorHistory()">查看历史数据</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本引入 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="mock_monitor_data.js"></script>
+    <script src="monitor.js"></script>
+</body>
+</html>
